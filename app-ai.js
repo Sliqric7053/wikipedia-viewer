@@ -13,7 +13,9 @@ const prompts = {
   quote:['Explain the wordplay in this existing joke in one or two short sentences. Do not write a replacement quote or invent an author.', 'a source joke']
 };
 const defaultLabel = run.textContent;
-let availability = 'unavailable', active = null, checking = false;
+const native = window.LanguageModel;
+const supported = typeof native?.availability === 'function' && typeof native?.create === 'function';
+let availability = null, active = null, checking = false;
 function value() {
   if (app === 'quote') {
     // Successful quote renders a source text node and the original share link.
@@ -25,16 +27,20 @@ function value() {
 function idle() {
   const needsInput = !value();
   if (checking) return;
-  retry.hidden = availability !== 'unavailable' && availability !== 'downloading';
-  run.disabled = availability === 'unavailable' || availability === 'downloading' || needsInput;
-  run.textContent = availability === 'downloadable' ? 'Download model & ' + defaultLabel.toLowerCase() : defaultLabel;
-  if (availability === 'unavailable') status.textContent = 'Local AI not ready or not supported here. The main tool still works.';
+  const ready = availability === 'available' || availability === 'downloadable';
+  retry.hidden = !supported || ready;
+  retry.textContent = availability === null ? 'Check local AI' : 'Check again';
+  run.disabled = !ready || needsInput;
+  run.textContent = availability === 'downloadable' ? 'Download & run' : defaultLabel;
+  if (!supported) status.textContent = 'Local AI not ready or not supported here. The main tool still works.';
+  else if (availability === null) status.textContent = 'Optional: checking local AI may let Chrome prepare or download its model. This page won’t check automatically.';
+  else if (availability === 'unavailable') status.textContent = 'Local AI isn’t ready right now. You can check again or use the main tool.';
   else if (availability === 'downloading') status.textContent = 'Your browser is preparing its model. You can check again.';
   else if (needsInput) status.textContent = 'Start with ' + prompts[app][1] + '. Nothing is sent to an AI service.';
   else status.textContent = availability === 'downloadable' ? 'First use downloads a model from your browser. Inference runs on this device.' : 'Native model ready. Inference stays on this device.';
 }
 async function refresh() {
-  if (checking || active) return;
+  if (!supported || checking || active) return;
   checking = true;
   run.disabled = true;
   retry.disabled = true;
@@ -104,9 +110,9 @@ run.addEventListener('click',async () => {
   } finally {
     active = null;
     cancel.hidden = true;
-    run.disabled = !value() || availability === 'unavailable';
+    run.disabled = !value() || !['available','downloadable'].includes(availability);
     if (controller.signal.aborted && value() !== snapshot) idle();
   }
 });
-refresh();
+idle();
 })();
