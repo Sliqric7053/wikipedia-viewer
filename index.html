@@ -17,8 +17,8 @@
       </section>
       <section class="col-md-4">
         <form id="search-area" action="index.html" method="post">
-          <input id="input" type="input" placeholder="Enter search term" onkeypress="keyboardPress(event)">
-          <button id="submit-btn" type="button" name="button">Submit</button>
+          <input id="input" type="search" aria-label="Search Wikipedia" placeholder="Enter search term">
+          <button id="submit-btn" type="submit">Submit</button>
         </form>
       </section>
     </section>
@@ -29,7 +29,7 @@
   </section>
 </section>
 
-    <section id="results-section">
+    <section id="results-section" aria-live="polite">
       <ul id="ul">
       </ul>
     </section>
