@@ -3,6 +3,7 @@
 const app = document.documentElement.dataset.app;
 const run = document.getElementById('ai-run');
 const cancel = document.getElementById('ai-cancel');
+const retry = document.getElementById('ai-retry');
 const status = document.getElementById('ai-status');
 const output = document.getElementById('ai-results');
 const source = {wiki:document.getElementById('input'),todo:document.getElementById('task-input'),quote:document.getElementById('quote-area')}[app];
@@ -12,7 +13,7 @@ const prompts = {
   quote:['Explain the wordplay in this existing joke in one or two short sentences. Do not write a replacement quote or invent an author.', 'a source joke']
 };
 const defaultLabel = run.textContent;
-let availability = 'unavailable', active = null;
+let availability = 'unavailable', active = null, checking = false;
 function value() {
   if (app === 'quote') {
     // Successful quote renders a source text node and the original share link.
@@ -23,17 +24,25 @@ function value() {
 }
 function idle() {
   const needsInput = !value();
+  if (checking) return;
+  retry.hidden = availability !== 'unavailable' && availability !== 'downloading';
   run.disabled = availability === 'unavailable' || availability === 'downloading' || needsInput;
   run.textContent = availability === 'downloadable' ? 'Download model & ' + defaultLabel.toLowerCase() : defaultLabel;
-  if (availability === 'unavailable') status.textContent = 'On-device AI isn’t available in this browser. The main tool still works.';
-  else if (availability === 'downloading') status.textContent = 'Your browser is preparing its model. Check again in a moment.';
+  if (availability === 'unavailable') status.textContent = 'Local AI not ready or not supported here. The main tool still works.';
+  else if (availability === 'downloading') status.textContent = 'Your browser is preparing its model. You can check again.';
   else if (needsInput) status.textContent = 'Start with ' + prompts[app][1] + '. Nothing is sent to an AI service.';
   else status.textContent = availability === 'downloadable' ? 'First use downloads a model from your browser. Inference runs on this device.' : 'Native model ready. Inference stays on this device.';
 }
 async function refresh() {
+  if (checking || active) return;
+  checking = true;
+  run.disabled = true;
+  retry.disabled = true;
+  status.textContent = 'Checking local AI…';
   availability = await window.LocalAI?.availability() ?? 'unavailable';
-  if (!active) idle();
-  if (availability === 'downloading') setTimeout(refresh,2000);
+  checking = false;
+  retry.disabled = false;
+  idle();
 }
 function clear() {
   active?.abort();
@@ -42,6 +51,7 @@ function clear() {
 }
 if (app === 'quote') new MutationObserver(clear).observe(source,{childList:true});
 else source.addEventListener('input',clear);
+retry.addEventListener('click',refresh);
 cancel.addEventListener('click',() => active?.abort());
 run.addEventListener('click',async () => {
   const snapshot = value();
