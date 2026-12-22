@@ -1,40 +1,26 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>Wikipedia Viewer</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/4.2.0/normalize.css" media="screen" title="no title">
-    <link href="https://fonts.googleapis.com/css?family=Josefin+Sans|Lato" rel="stylesheet">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" media="screen" title="no title">
-    <link rel="stylesheet" href="main.css" media="screen" title="no title">
-  </head>
-  <body>
-
-<section id="main-container" class="container">
-    <section class="row" id="search-section">
-      <section class="col-md-4" id="search-section">
-        <a target="_blank" href='https://en.wikipedia.org/wiki/Special:Random'><img class="img-responsive>" alt="red button" src="img/wiki-pic.png"/></a>
-      </section>
-      <section class="col-md-4">
-        <form id="search-area" action="index.html" method="post">
-          <input id="input" type="search" aria-label="Search Wikipedia" placeholder="Enter search term">
-          <button id="submit-btn" type="submit">Submit</button>
-        </form>
-      </section>
-    </section>
-
-<section class="row">
-  <section class="col-md-12">
-    <hr>
-  </section>
-</section>
-
-    <section id="results-section" aria-live="polite">
-      <ul id="ul">
-      </ul>
-    </section>
-  </section>
-
-    <script type="text/javascript" src="main.js"></script>
-  </body>
+<!doctype html>
+<html lang="en" data-app="wiki">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Wikipedia Viewer</title>
+  <meta name="description" content="Find the next question worth asking.">
+  <link rel="stylesheet" href="suite.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="suite">
+  <main class="suite-shell app-shell">
+    <header class="app-top"><a class="wordmark" href="./"><span class="mark" aria-hidden="true">◈</span>Wikipedia Viewer</a><span class="edition">SMALL TOOLS / 01</span></header>
+    <section class="app-hero"><span class="kicker">01 / THE FIELD GUIDE</span><h1>Follow your<br><em>curiosity.</em></h1><p>Start with a subject. Follow the links wherever they take you.</p><div class="orb" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div></section>
+    <div class="app-grid"><section class="suite-panel app-card app-work"><div class="section-top"><div><span class="kicker">SEARCH THE ENCYCLOPEDIA</span><h2>Look something up</h2></div><a class="btn secondary" href="https://en.wikipedia.org/wiki/Special:Random" target="_blank" rel="noopener noreferrer">Surprise me ↗</a></div>
+<form id="search-area" class="app-form"><label class="sr-only" for="input">Search Wikipedia</label><input id="input" type="search" placeholder="Berlin, black holes, Bauhaus…" autocomplete="off"><button id="submit-btn" class="btn primary" type="submit">Search</button></form>
+<p class="muted small">Searches English Wikipedia. Opens articles in a new tab.</p>
+<div id="results-section" aria-live="polite"><ul id="ul" class="result-list"><li class="li empty">Enter a topic to see matching articles here.</li></ul></div></section><aside class="suite-panel app-card app-side"><span class="kicker"><span aria-hidden="true">✦</span> OPTIONAL · ON-DEVICE</span><h2>Find a better query</h2><p>Enter a rough idea. Your browser can suggest precise searches for you to choose from.</p><p id="ai-status" class="suite-status ai-status" role="status">Checking browser capability…</p><button class="btn secondary" id="ai-run" type="button" disabled>Suggest searches</button><button class="btn secondary" id="ai-cancel" type="button" hidden>Cancel</button><div id="ai-results" class="ai-results"></div></aside></div>
+    <footer class="app-footer"><span>Wikipedia Viewer</span><span>Manual tools always work without AI.</span></footer>
+  </main>
+  <script defer src="main.js"></script>
+  <script defer src="local-ai.js"></script>
+  <script defer src="app-ai.js"></script>
+</body>
 </html>
