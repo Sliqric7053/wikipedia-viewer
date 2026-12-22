@@ -5,6 +5,7 @@ let latest = 0;
 
 function showStatus(message) {
   const item = document.createElement('li');
+  item.className = 'li';
   item.textContent = message;
   results.replaceChildren(item);
 }
